@@ -41,6 +41,8 @@ Search URL strategy (verified against the live site):
 - Keep parsing defensive: missing elements yield `None`, never raise.
 - `price_type: "negotiable"` means German *VB* (verhandlungsbar).
 - Requests are rate-limited (~1/s) and retried on 429/5xx — keep this.
+- API-key auth (`auth.py`, `MCP_API_KEY` env, Bearer or `X-API-Key` header,
+  `/healthz` exempt) — keep it; unset means no auth (local/private use only).
 - Tests: `uv run pytest`. Fixtures are minimal HTML modeled on the real
   DOM in `tests/`; mock HTTP with `httpx.MockTransport`, no live network
   in tests.
@@ -61,5 +63,5 @@ docker run -d --name kleinanzeigen-mcp --restart unless-stopped \
 ## Roadmap (not yet implemented)
 
 - `find_deals` / price statistics (median, p25) on top of `search_listings`.
-- Auth before exposing publicly (currently loopback/private network only).
+- OAuth if ever exposed publicly beyond API-key clients.
 - Watches: persisted searches with dedupe and notifications.

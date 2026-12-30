@@ -63,7 +63,20 @@ curl http://127.0.0.1:8000/healthz
 ```
 
 Environment variables: `MCP_HOST` (default `0.0.0.0`), `MCP_PORT`
-(default `8000`), `KLEINANZEIGEN_USER_AGENT` (default browser UA).
+(default `8000`), `KLEINANZEIGEN_USER_AGENT` (default browser UA),
+`MCP_API_KEY` (optional, see Authentication).
+
+## Authentication
+
+Set `MCP_API_KEY` to require an API key on all MCP requests (comma-separated
+values allowed for multiple keys). Clients send it as
+`Authorization: Bearer <key>` or `X-API-Key: <key>`; unauthenticated requests
+get a `401`. `/healthz` is exempt. Without `MCP_API_KEY` the server runs
+unauthenticated — only use that on localhost or a private network.
+
+```bash
+MCP_API_KEY=$(openssl rand -hex 32) uv run kleinanzeigen-mcp
+```
 
 ## Connect a client
 
@@ -95,6 +108,4 @@ uv run pytest
   429/5xx. Selectors are based on the site's DOM as of Dec 2025 and may
   need updating if the site redesigns.
 - `sort` price orders are applied client-side to the returned page only.
-- No auth yet — run behind a reverse proxy / on a private network if
-  exposing it publicly.
 - Planned: `find_deals` / price statistics, watches.

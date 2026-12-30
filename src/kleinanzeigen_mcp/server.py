@@ -6,11 +6,13 @@ Run with ``uv run kleinanzeigen-mcp`` (or ``docker compose up``).
 
 from __future__ import annotations
 
+import logging
 import os
 
 from fastmcp import FastMCP
 from starlette.responses import JSONResponse
 
+from .auth import ApiKeyMiddleware, load_api_keys
 from .client import KleinanzeigenClient, KleinanzeigenError
 from .models import AdType, Condition, ListingDetail, SearchResult, SellerType, Shipping, Sort
 
@@ -113,7 +115,17 @@ async def get_listing(listing_id: str) -> ListingDetail:
 def main() -> None:
     host = os.environ.get("MCP_HOST", "0.0.0.0")
     port = int(os.environ.get("MCP_PORT", "8000"))
-    mcp.run(transport="http", host=host, port=port, path="/mcp")
+    api_keys = load_api_keys()
+    if not api_keys:
+        logging.getLogger(__name__).warning(
+            "MCP_API_KEY not set — running without authentication"
+        )
+    from starlette.middleware import Middleware as StarletteMiddleware
+
+    middleware = (
+        [StarletteMiddleware(ApiKeyMiddleware, api_keys=api_keys)] if api_keys else []
+    )
+    mcp.run(transport="http", host=host, port=port, path="/mcp", middleware=middleware)
 
 
 if __name__ == "__main__":
