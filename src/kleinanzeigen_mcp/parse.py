@@ -58,6 +58,15 @@ def _clean(node) -> str | None:
     return text or None
 
 
+def _badges(node, text: str) -> tuple[bool, bool, bool]:
+    """(buy_now, shipping_possible, is_pro) from page text and DOM."""
+    return (
+        "Direkt kaufen" in text,
+        "Versand möglich" in text,
+        bool(node.css("a[href^='/pro/']")),
+    )
+
+
 def parse_posted_raw(raw: str | None) -> datetime | None:
     """Best-effort parse of German date strings: ``Heute, 12:19``,
     ``Gestern, 09:41``, ``12.03.2025``."""
@@ -141,7 +150,7 @@ def parse_search_page(html: str, *, page: int = 1, search_url: str = "") -> Sear
                 if text.isdigit():
                     image_count = int(text)
                     break
-        badge_text = article.text()
+        buy_now, shipping_possible, is_pro = _badges(article, article.text())
         listings.append(
             ListingSummary(
                 listing_id=listing_id,
@@ -155,9 +164,9 @@ def parse_search_page(html: str, *, page: int = 1, search_url: str = "") -> Sear
                 description_snippet=snippet,
                 image_url=image_url,
                 image_count=image_count,
-                buy_now="Direkt kaufen" in badge_text,
-                shipping_possible="Versand möglich" in badge_text,
-                is_pro=bool(article.css("a[href^='/pro/']")),
+                buy_now=buy_now,
+                shipping_possible=shipping_possible,
+                is_pro=is_pro,
             )
         )
 
@@ -235,7 +244,7 @@ def parse_detail_page(html: str, *, listing_id: str, url: str) -> ListingDetail:
             attributes[key.strip()] = value.strip()
 
     images = _detail_images(tree)
-    body_text = tree.text()
+    buy_now, shipping_possible, is_pro = _badges(tree, tree.text())
     # <title> is "<Title> in <Region> - <City> | …"
     location: str | None = None
     title_tag = tree.css_first("title")
@@ -255,7 +264,7 @@ def parse_detail_page(html: str, *, listing_id: str, url: str) -> ListingDetail:
         attributes=attributes,
         images=images,
         image_count=len(images),
-        buy_now="Direkt kaufen" in body_text,
-        shipping_possible="Versand möglich" in body_text,
-        is_pro=bool(tree.css("a[href^='/pro/']")),
+        buy_now=buy_now,
+        shipping_possible=shipping_possible,
+        is_pro=is_pro,
     )
