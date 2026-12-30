@@ -2,7 +2,7 @@
 
 The site is server-rendered, so plain ``httpx`` + ``selectolax`` suffice —
 no headless browser. Selectors below are based on the DOM observed in
-December 2025 and are intentionally defensive: missing elements yield
+December 2026 and are intentionally defensive: missing elements yield
 ``None`` rather than raising.
 """
 

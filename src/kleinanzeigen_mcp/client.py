@@ -1,6 +1,6 @@
 """HTTP client for kleinanzeigen.de.
 
-Strategy (verified against the live site, Dec 2025):
+Strategy (verified against the live site, Dec 2026):
 
 * Search: ``GET /s-suchanfrage.html`` with query parameters. The site
   resolves location (PLZ/city) and radius server-side and 301-redirects to

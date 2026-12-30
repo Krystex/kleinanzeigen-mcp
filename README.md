@@ -105,7 +105,7 @@ uv run pytest
 
 - Read-only: no login, no messaging sellers.
 - Polite scraping: requests are rate-limited (~1/s) and retried on
-  429/5xx. Selectors are based on the site's DOM as of Dec 2025 and may
+  429/5xx. Selectors are based on the site's DOM as of Dec 2026 and may
   need updating if the site redesigns.
 - `sort` price orders are applied client-side to the returned page only.
 - Planned: `find_deals` / price statistics, watches.
