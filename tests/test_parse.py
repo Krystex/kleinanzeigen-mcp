@@ -10,6 +10,7 @@ from kleinanzeigen_mcp.parse import (
 SEARCH_HTML = """
 <html><body>
 <h1>1 - 25 von 1.234 Ergebnissen für „iphone 15“ in Deutschland</h1>
+<ul id="srchrslt-adtable">
 <article data-adid="111" data-href="/s-anzeige/iphone-15/111-173-6292">
   <div data-image-container=""><img src="https://img.kleinanzeigen.de/x.jpg" alt="iPhone 15"><div>3</div></div>
   <div><span>91327 Gößweinstein</span></div>
@@ -33,6 +34,21 @@ SEARCH_HTML = """
   <p>Preis verhandelbar.</p>
   <p>VB</p>
 </article>
+<article data-adid="111" data-href="/s-anzeige/iphone-15/111-173-6292">
+  <div><span>91327 Gößweinstein</span></div>
+  <h3><a href="/s-anzeige/iphone-15/111-173-6292">iPhone 15 (128gb)</a></h3>
+  <p>Gut gepflegtes iPhone.</p>
+  <p>350 € VB</p>
+</article>
+</ul>
+<ul id="srchrslt-adtable-altads">
+<article data-adid="999" data-href="/s-anzeige/iphone-15/999-173-6292">
+  <div><span>82319 Starnberg</span></div>
+  <h3><a href="/s-anzeige/iphone-15/999-173-6292">iPhone 15, other location</a></h3>
+  <p>Far away.</p>
+  <p>100 €</p>
+</article>
+</ul>
 </body></html>
 """
 
@@ -88,6 +104,11 @@ def test_parse_search_page():
 
     third = result.listings[2]
     assert third.price_eur is None and third.price_type == "negotiable"
+
+
+def test_parse_search_ignores_altads_and_duplicates():
+    result = parse_search_page(SEARCH_HTML, page=1, search_url="https://example.test/s")
+    assert [listing.listing_id for listing in result.listings] == ["111", "222", "333"]
 
 
 def test_parse_detail_page():

@@ -100,11 +100,15 @@ def parse_search_page(html: str, *, page: int = 1, search_url: str = "") -> Sear
             total = int(m.group(1).replace(".", ""))
 
     listings: list[ListingSummary] = []
-    for article in tree.css("article[data-adid]"):
+    seen: set[str] = set()
+    # Only #srchrslt-adtable holds real results; #srchrslt-adtable-altads
+    # is "Weitere Ergebnisse in anderen Orten" (Germany-wide suggestions).
+    for article in tree.css("#srchrslt-adtable article[data-adid]"):
         listing_id = article.attributes.get("data-adid")
         href = article.attributes.get("data-href")
-        if not listing_id or not href:
+        if not listing_id or not href or listing_id in seen:
             continue
+        seen.add(listing_id)
         url = href if href.startswith("http") else f"{BASE_URL}{href}"
 
         title_node = article.css_first("h3 a")
