@@ -1,8 +1,9 @@
 [project]
 name = "kleinanzeigen-mcp"
 version = "0.1.0"
-description = "Add your description here"
+description = "MCP server for kleinanzeigen.de (German classifieds): search listings and fetch ad details over Streamable HTTP. Read-only, no login or browser automation."
 readme = "README.md"
+license = "MIT"
 authors = [
     { name = "Krystex", email = "5840423+Krystex@users.noreply.github.com" }
 ]

@@ -1,0 +1,30 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+  # Daily: the mocked tests catch regressions; the live smoke tests catch
+  # kleinanzeigen.de changing its HTML underneath the parser.
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --group dev
+      - run: uv run pytest -q
+      - name: Live smoke tests
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          KLEINANZEIGEN_LIVE_TESTS: "1"
+        run: uv run pytest -q tests/test_live.py

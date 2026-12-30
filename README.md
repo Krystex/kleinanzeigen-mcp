@@ -109,3 +109,7 @@ uv run pytest
   need updating if the site redesigns.
 - `sort` price orders are applied client-side to the returned page only.
 - Planned: `find_deals` / price statistics, watches.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
